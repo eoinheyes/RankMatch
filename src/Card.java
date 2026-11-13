@@ -36,4 +36,7 @@ public class Card {
         }
         return thisRankIndex > otherRankIndex;
     }
+    public static boolean isSameRank(String rank, Card card) {
+        return card.getRank().equals(rank);
+    }
 }

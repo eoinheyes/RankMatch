@@ -39,4 +39,7 @@ public class Deck {
             cards[randomIndex] = temp;
         }
     }
+    public boolean hasCards() {
+        return cards != null;
+    }
 }
