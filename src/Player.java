@@ -1,30 +1,55 @@
 import java.io.File;
 public class Player {
     private String name;
-    private double score;
-    private double highScore;
+    private double[] scores;
+    private double card2Score;
+    private double card3Score;
+    private double card4Score;
 
     //Constructor
-    public Player(String name, double score) {
+    public Player(String name, double[] scores) {
         this.name = name;
-        this.score = score;
+        this.scores = scores;
+        this.card2Score = scores[0];
+        this.card3Score = scores[1];
+        this.card4Score = scores[2];
     }
     //Getters
     public String getName() {
         return name;
     }
-    public double getScore() {
-        return score;
+    public double[] getScores() {
+        return scores;
+    }
+    public double getScore(int matchesNeeded) {
+        if (matchesNeeded == 2) {
+            return card2Score;
+        } else if (matchesNeeded == 3) {
+            return card3Score;
+        } else if (matchesNeeded == 4) {
+            return card4Score;
+        }
+        return 0; // Return 0 if matchesNeeded is not valid
     }
     //Setters
     public void setName(String name) {
         this.name = name;
     }
-    public void setScore(double score) {
-        this.score = score;
+
+    public void setScore(int matchesNeeded, double newScore) {
+        if (matchesNeeded == 2) {
+            this.card2Score = newScore;
+            this.scores[0] = newScore;
+        } else if (matchesNeeded == 3) {
+            this.card3Score = newScore;
+            this.scores[1] = newScore;
+        } else if (matchesNeeded == 4) {
+            this.card4Score = newScore;
+            this.scores[2] = newScore;
+        }
     }
     public String toString() {
-        return name + " has a score of " + score;
+        return name + " has scores of " + java.util.Arrays.toString(scores);
     }
 
     public void saveUserData() {
@@ -32,7 +57,7 @@ public class Player {
         String file = "players.txt";
         try {
             java.io.PrintWriter writer = new java.io.PrintWriter(new java.io.FileWriter(file, true));
-            writer.println(name + "," + score);
+            writer.println(name + "," + scores);
             writer.close();
         } catch (java.io.IOException e) {
             e.printStackTrace();

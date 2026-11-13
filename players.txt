@@ -1,5 +1,0 @@
-john,10.0
-paul,3.0
-eoin,2.0
-john,18.0
-paul,11.0

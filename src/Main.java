@@ -1,20 +1,29 @@
 import java.util.Scanner;
 public class Main {
     public static void main(String[] args) {
+        System.out.println("-----------------------------");
         System.out.println("Welcome to the Card Game!");
-        System.out.println("How many players are playing?");
+        System.out.println("-----------------------------");
         Scanner scanner = new Scanner(System.in);
-        int numPlayers = scanner.nextInt();
-        scanner.nextLine(); // Consume the newline character
+        int numPlayers;
+        while(true) {
+            System.out.println("How many players are playing?");
+            try {
+                numPlayers = scanner.nextInt();
+                break;
+            } catch (Exception e) {
+                System.out.println("Invalid input. Please enter a valid number.");
+            }
+            scanner.nextLine(); // Consume the newline character
+        }
+
 
         //Sets up the players and their high scores
         Player[] players = new Player[numPlayers];
         for (int i = 0; i < numPlayers; i++) {
             String[] playerData = login(i);
-            players[i] = new Player(playerData[0], Double.parseDouble(playerData[1]));;
+            players[i] = new Player(playerData[0], new double[]{Double.parseDouble(playerData[1]), Double.parseDouble(playerData[2]), Double.parseDouble(playerData[3])});
         }
-
-
         game(players);
     }
 
@@ -25,12 +34,12 @@ public class Main {
         //Checks if the player exists in players.txt
         if (Player.loadUserData(name) != null) {
             //An existing player is welcomed back and their high score is displayed.
-            System.out.println("Welcome back, " + name + "! Your high score is: " + Player.loadUserData(name)[1]);
-            return new String[]{name, Player.loadUserData(name)[1]};
+            System.out.println("Welcome back, " + name + "!");
+            return Player.loadUserData(name);
         } else {
             //A new player is welcomed and starts with score 0.
             System.out.println("New player! Welcome, " + name + "!");
-            return new String[]{name, "0"};
+            return new String[]{name, "0","0","0"};
         }
     }
     public static void game(Player[] players) {
@@ -38,18 +47,54 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         for (int i = 0; i < players.length; i++) {
             Player player = players[i];
-            System.out.println(player.getName() + ", please select a rank to search for (2, 3, 4, 5, 6, 7, 8, 9, 10, Jack, Queen, King, Ace):");
-            String rank = scanner.nextLine();
-
-            System.out.println(player.getName() + ", please choose how many matching cards you need to find (2-4):");
-            int matchesNeeded = scanner.nextInt();
-
-            System.out.println(player.getName() + ", please enter your guess for how many cards will be dealt:");
-            int guess = scanner.nextInt();
-
-            scanner.nextLine(); //consumes newline character
-
-            playerGames[i] = new PlayerGame(player.getName(), player.getScore(), rank, matchesNeeded, guess);
+            String rank;
+            int matchesNeeded;
+            int guess;
+            //Asks for a rank to search for.
+            while(true) {
+                try {
+                    System.out.println(player.getName() + ", please select a rank to search for (2, 3, 4, 5, 6, 7, 8, 9, 10, Jack, Queen, King, Ace):");
+                    rank = scanner.nextLine();
+                    break;
+                }
+                catch (Exception e) {
+                    System.out.println("Invalid input. Please enter a valid rank.");
+                }
+            }
+            //Asks for how many matches are needed in the game.
+            while (true) {
+                try {
+                    System.out.println(player.getName() + ", please choose how many matching cards you need to find (2-4):");
+                    matchesNeeded = scanner.nextInt();
+                    if(matchesNeeded == 2 || matchesNeeded == 3 || matchesNeeded == 4) {
+                        break;
+                    } else {
+                        System.out.println("Invalid input. Please enter a number between 2 and 4.");
+                    }
+                }
+                catch (Exception e) {
+                    System.out.println("Invalid input. Please enter a valid number.");
+                }
+                scanner.nextLine(); //consumes newline character
+            }
+            //Asks how many cards the player thinks will be dealt.
+            while(true) {
+                try {
+                    System.out.println(player.getName() + ", please enter your guess for how many cards will be dealt:");
+                    guess = scanner.nextInt();
+                    if(guess > 0 && guess <= 52) {
+                        break;
+                    } else {
+                        System.out.println("Invalid input. Please enter a number between 1 and 52.");
+                    }
+                }
+                catch (Exception e) {
+                    System.out.println("Invalid input. Please enter a valid number.");
+                }
+                scanner.nextLine(); //consumes newline character
+            }
+            //Instantiates a PlayerGame object for each player.
+            playerGames[i] = new PlayerGame(player.getName(), player.getScores(), rank, matchesNeeded, guess);
         }
         for (PlayerGame playerGame : playerGames) {
             Deck deck = new Deck();
@@ -67,9 +112,9 @@ public class Main {
             }
             double score = scoreCalc(playerGame.getGuess(), cardsDealt, playerGame.getMatchesNeeded());
             System.out.println(playerGame.getName() + " needed to deal " + cardsDealt + " cards to find " + playerGame.getMatchesNeeded() + " matching cards of rank " + playerGame.getRank() + ". Your score is: " + score);
-            if (score > playerGame.getScore()) {
+            if (score > playerGame.getScore(playerGame.getMatchesNeeded())) {
                 System.out.println("Congratulations! You've achieved a new high score!");
-                playerGame.setScore(score);
+                playerGame.setScore(playerGame.getMatchesNeeded(), score);
                 playerGame.saveUserData();
             }
         }
