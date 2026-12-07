@@ -96,6 +96,7 @@ public class Main {
             //Instantiates a PlayerGame object for each player.
             playerGames[i] = new PlayerGame(player.getName(), player.getScores(), rank, matchesNeeded, guess);
         }
+        //The game is played for each player.
         for (PlayerGame playerGame : playerGames) {
             Deck deck = new Deck();
             deck.shuffle();
@@ -118,6 +119,16 @@ public class Main {
                 playerGame.saveUserData();
             }
         }
+
+        //Final scores output
+
+
+        System.out.println("Would you like to see the leaderboard? (Y/N)");
+        String response = scanner.next().toUpperCase();
+        if(response.equals("Y")) {
+            Leaderboard(players);
+        }
+
     }
     public static double scoreCalc(int guess, int cardsDealt, int matchesRequired) {
         //Formula for calculating the user's score.
@@ -142,5 +153,11 @@ public class Main {
                 "    4 matches\n" +
                 "\n" +
                 "Each player enters their guess for how many cards will be dealt.\n";
+    }
+    public static void Leaderboard(Player[] players) {
+        System.out.println("Leaderboard:");
+        for (Player player : players) {
+            System.out.println(player.getName() + " - Scores: " + java.util.Arrays.toString(player.getScores()));
+        }
     }
 }

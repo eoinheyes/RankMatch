@@ -57,7 +57,7 @@ public class Player {
         String file = "players.txt";
         try {
             java.io.PrintWriter writer = new java.io.PrintWriter(new java.io.FileWriter(file, true));
-            writer.println(name + "," + scores);
+            writer.println(name + "," + scores[0] + "," + scores[1] + "," + scores[2]);
             writer.close();
         } catch (java.io.IOException e) {
             e.printStackTrace();
