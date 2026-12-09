@@ -1,14 +1,16 @@
 import java.io.File;
 public class Player {
     private String name;
+    private double score;
     private double[] scores;
     private double card2Score;
     private double card3Score;
     private double card4Score;
 
     //Constructor
-    public Player(String name, double[] scores) {
+    public Player(String name, double score, double[] scores) {
         this.name = name;
+        this.score = score;
         this.scores = scores;
         this.card2Score = scores[0];
         this.card3Score = scores[1];
@@ -18,10 +20,14 @@ public class Player {
     public String getName() {
         return name;
     }
+
+    public double getScore() {
+        return score;
+    }
     public double[] getScores() {
         return scores;
     }
-    public double getScore(int matchesNeeded) {
+    public double getSpecifiedScore(int matchesNeeded) {
         if (matchesNeeded == 2) {
             return card2Score;
         } else if (matchesNeeded == 3) {
@@ -36,7 +42,11 @@ public class Player {
         this.name = name;
     }
 
-    public void setScore(int matchesNeeded, double newScore) {
+    public void setScore(double score) {
+        this.score = score;
+    }
+
+    public void setSpecifiedScore(int matchesNeeded, double newScore) {
         if (matchesNeeded == 2) {
             this.card2Score = newScore;
             this.scores[0] = newScore;
@@ -86,5 +96,27 @@ public class Player {
             e.printStackTrace();
         }
         return null; // Return null if user not found
+    }
+    public static String[] loadAllUserData() {
+        try {
+            File file = new File("players.txt");
+
+            // Check whether the file exists
+            if (!file.exists()) {
+                return new String[0]; // Return an empty array if the file doesn't exist
+            }
+
+            java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(file));
+            String line;
+            java.util.List<String> userDataList = new java.util.ArrayList<>();
+            while((line = reader.readLine()) != null) {
+                userDataList.add(line);
+            }
+            reader.close();
+            return userDataList.toArray(new String[0]);
+        } catch (java.io.IOException e) {
+            e.printStackTrace();
+        }
+        return new String[0]; // Return an empty array in case of an exception
     }
 }

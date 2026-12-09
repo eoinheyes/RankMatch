@@ -3,8 +3,8 @@ public class PlayerGame extends Player {
     private int matchesNeeded;
     private int guess;
 
-    public PlayerGame(String name, double[] scores, String rank, int matchesNeeded, int guess) {
-        super(name, scores);
+    public PlayerGame(String name, double score, double[] scores, String rank, int matchesNeeded, int guess) {
+        super(name, score, scores);
         this.rank = rank;
         this.matchesNeeded = matchesNeeded;
         this.guess = guess;
