@@ -1,6 +1,8 @@
 import java.util.Objects;
 import java.util.Scanner;
 import java.util.ArrayList;
+import java.util.InputMismatchException;
+
 public class Main {
     //This ArrayList stores replay data for each game played, storing each string output during a game.
     private static final ArrayList<String> replayData = new ArrayList<>();
@@ -15,47 +17,51 @@ public class Main {
             System.out.println("How many players are playing?");
             try {
                 numPlayers = scanner.nextInt();
+                scanner.nextLine(); // Consume the newline character
                 if(numPlayers <= 0 || numPlayers > 4) {
                     System.out.println("Invalid input. Please enter a number between 1 and 4.");
-                    continue;
                 }
                 else {
                     break;
                 }
-            } catch (Exception e) {
+            } catch (InputMismatchException e) {
                 System.out.println("Invalid input. Please enter a valid number.");
+                scanner.nextLine(); // Consume the invalid input
             }
-            scanner.nextLine(); // Consume the newline character
+            scanner.nextLine(); // Consume the input
         }
 
 
         //Sets up the players and their high scores
         Player[] players = new Player[numPlayers];
         for (int i = 0; i < numPlayers; i++) {
-            String[] playerData = login(i);
+            String[] playerData = login(i, scanner);
             players[i] = new Player(playerData[0], 0, new double[]{Double.parseDouble(playerData[1]), Double.parseDouble(playerData[2]), Double.parseDouble(playerData[3])});
         }
-        game(players);
+        game(players, scanner);
     }
 
-    public static String[] login(int i) {
-        Scanner scanner = new Scanner(System.in);
-        System.out.print("Enter Player "+ (i+1) +"'s name: ");
+    public static String[] login(int i, Scanner scanner) {
+        System.out.print("Enter Player " + (i + 1) + "'s name: ");
         String name = scanner.nextLine();
         //Checks if the player exists in players.txt
         if (Player.loadUserData(name) != null) {
-            //An existing player is welcomed back and their high score is displayed.
+            //An existing player is welcomed back.
             System.out.println("Welcome back, " + name + "!");
             return Player.loadUserData(name);
-        } else {
+        } else if (Objects.equals(name, "Computer")) {
+            //A computer player is created with score 0.
+            System.out.println("Computer player created!");
+            return new String[]{name, "0", "0", "0"};
+        }
+        else {
             //A new player is welcomed and starts with score 0.
             System.out.println("New player! Welcome, " + name + "!");
-            return new String[]{name, "0","0","0"};
+            return new String[]{name, "0", "0", "0"};
         }
     }
-    public static void game(Player[] players) {
+    public static void game(Player[] players, Scanner scanner) {
         PlayerGame[] playerGames = new PlayerGame[players.length];
-        Scanner scanner = new Scanner(System.in);
 
         // Each player selects their settings and plays their game in turn.
         for (int i = 0; i < players.length; i++) {
@@ -77,58 +83,61 @@ public class Main {
                 guess = (int) (Math.random() * 52) + 1;
                 System.out.println("Computer has guessed that " + guess + " cards will be dealt.");
             }
+            else {
+                // Asks for a rank to search for.
+                while (true) {
+                    try {
+                        System.out.println(player.getName() + ", please select a rank to search for (2, 3, 4, 5, 6, 7, 8, 9, 10, Jack, Queen, King, Ace): ");
+                        rank = scanner.nextLine();
 
-            // Asks for a rank to search for.
-            while (true) {
-                try {
-                    System.out.println(player.getName() + ", please select a rank to search for (2, 3, 4, 5, 6, 7, 8, 9, 10, Jack, Queen, King, Ace): ");
-                    rank = scanner.nextLine();
-
-                    if (java.util.Arrays.asList(rankOptions).contains(rank)) {
-                        break;
-                    } else {
+                        if (java.util.Arrays.asList(rankOptions).contains(rank)) {
+                            break;
+                        } else {
+                            System.out.println("Invalid input. Please enter a valid rank.");
+                        }
+                    }
+                    catch (Exception e) {
                         System.out.println("Invalid input. Please enter a valid rank.");
                     }
                 }
-                catch (Exception e) {
-                    System.out.println("Invalid input. Please enter a valid rank.");
-                }
-            }
+                // Asks for how many matches are needed in the game.
+                while (true) {
+                    try {
+                        System.out.println(player.getName() + ", please choose how many matching cards you need to find (2-4): ");
+                        matchesNeeded = scanner.nextInt();
+                        scanner.nextLine(); // Consume the newline character
 
-            // Asks for how many matches are needed in the game.
-            while (true) {
-                try {
-                    System.out.println(player.getName() + ", please choose how many matching cards you need to find (2-4): ");
-                    matchesNeeded = scanner.nextInt();
-
-                    if (matchesNeeded == 2 || matchesNeeded == 3 || matchesNeeded == 4) {
-                        break;
-                    } else {
-                        System.out.println("Invalid input. Please enter a number between 2 and 4.");
+                        if (matchesNeeded == 2 || matchesNeeded == 3 || matchesNeeded == 4) {
+                            break;
+                        } else {
+                            System.out.println("Invalid input. Please enter a number between 2 and 4.");
+                            scanner.nextLine(); // Consume the invalid input
+                        }
+                    }
+                    catch (Exception e) {
+                        System.out.println("Invalid input. Please enter a valid number.");
+                        scanner.nextLine(); // Consume the invalid input
                     }
                 }
-                catch (Exception e) {
-                    System.out.println("Invalid input. Please enter a valid number.");
-                }
-                scanner.nextLine(); // consumes newline character
-            }
+                // Asks how many cards the player thinks will be dealt.
+                while (true) {
+                    try {
+                        System.out.println(player.getName() + ", please enter your guess for how many cards will be dealt: ");
+                        guess = scanner.nextInt();
+                        scanner.nextLine(); // Consume the newline character
 
-            // Asks how many cards the player thinks will be dealt.
-            while (true) {
-                try {
-                    System.out.println(player.getName() + ", please enter your guess for how many cards will be dealt: ");
-                    guess = scanner.nextInt();
-
-                    if (guess > 0 && guess <= 52) {
-                        break;
-                    } else {
-                        System.out.println("Invalid input. Please enter a number between 1 and 52.");
+                        if (guess > 0 && guess <= 52) {
+                            break;
+                        } else {
+                            System.out.println("Invalid input. Please enter a number between 1 and 52.");
+                        }
                     }
+                    catch (Exception e) {
+                        System.out.println("Invalid input. Please enter a valid number.");
+                        scanner.nextLine(); // Consume the invalid input
+                    }
+                    scanner.nextLine(); // consumes newline character
                 }
-                catch (Exception e) {
-                    System.out.println("Invalid input. Please enter a valid number.");
-                }
-                scanner.nextLine(); // consumes newline character
             }
 
             // Instantiates a PlayerGame object for the current player.
@@ -159,16 +168,16 @@ public class Main {
             double score = scoreCalc(playerGame.getGuess(), cardsDealt, playerGame.getMatchesNeeded());
             player.setScore(score);
 
-            System.out.println(playerGame.getName() + " needed to deal " + cardsDealt + " cards to find " + playerGame.getMatchesNeeded() + " matching cards of rank " + playerGame.getRank() + ". Your score is: " + score);
+            System.out.println(playerGame.getName() + " needed to deal " + cardsDealt + " cards to find " + playerGame.getMatchesNeeded() + " matching cards of rank " + playerGame.getRank() + ". "+playerGame.getName()+"'s score is: " + score);
 
             replayData.add(playerGame.getName() + " needed to deal " + cardsDealt + " cards to find " + playerGame.getMatchesNeeded() + " matching cards of rank " + playerGame.getRank() + ". Your score is: " + score);
 
             // Checks whether the player has achieved a new high score.
             if (score < playerGame.getSpecifiedScore(playerGame.getMatchesNeeded())) {
-                System.out.println("Congratulations! You've achieved a new high score!");
-                playerGame.setSpecifiedScore(playerGame.getMatchesNeeded(), score);
-                playerGame.saveUserData();
+                System.out.println(playerGame.getName()+" has achieved a new high score!");
             }
+            playerGame.setSpecifiedScore(playerGame.getMatchesNeeded(), score);
+            playerGame.saveUserData();
         }
 
         // Final scores output.
@@ -176,7 +185,7 @@ public class Main {
 
         // High Score Leaderboards.
         System.out.println("Would you like to see the high score leaderboard? (Y/N)");
-        String response = scanner.next().toUpperCase();
+        String response = scanner.nextLine().toUpperCase();
 
         if (response.equals("Y")) {
             Leaderboards();
@@ -184,7 +193,7 @@ public class Main {
 
         // Replay option.
         System.out.println("Would you like to view a replay? (Y/N)");
-        response = scanner.next().toUpperCase();
+        response = scanner.nextLine().toUpperCase();
 
         if (response.equals("Y")) {
             for (String replayEntry : replayData) {
@@ -216,24 +225,38 @@ public class Main {
         }
     }
     public static Player[] sortByScore(String[] allUserData, int matchesRequired) {
-        Player[] records = new Player[allUserData.length];
+        Player[] allRecords = new Player[allUserData.length];
         for (int i = 0; i < allUserData.length; i++) {
             String[] data = allUserData[i].split(",");
             String name = data[0];
             double score = Double.parseDouble(data[matchesRequired]);
-            records[i] = new Player(name, score, new double[]{0, 0, 0});
+            allRecords[i] = new Player(name, score, new double[]{0, 0, 0});
+        }
+        //Remove players with a score of 0 (indicating they haven't played that mode yet)
+        int validCount = 0;
+        for (Player record : allRecords) {
+            if (record.getScore() > 0) {
+                validCount++;
+            }
+        }
+        Player validRecords[] = new Player[validCount];
+        int index = 0;
+        for (Player record : allRecords) {
+            if (record.getScore() > 0) {
+                validRecords[index++] = record;
+            }
         }
         // Sort the records by score
-        for (int j = 0; j < records.length - 1; j++) {
-            for (int k = 0; k < records.length - 1 - j; k++) {
+        for (int j = 0; j < validRecords.length - 1; j++) {
+            for (int k = 0; k < validRecords.length - 1 - j; k++) {
                 // The lower score is considered better.
-                if (records[k].getScore() > records[k + 1].getScore()) {
-                    Player temp = records[k];
-                    records[k] = records[k + 1];
-                    records[k + 1] = temp;
+                if (validRecords[k].getScore() > validRecords[k + 1].getScore()) {
+                    Player temp = validRecords[k];
+                    validRecords[k] = validRecords[k + 1];
+                    validRecords[k + 1] = temp;
                 }
             }
         }
-        return records;
+        return validRecords;
     }
 }

@@ -12,7 +12,7 @@ public class Deck {
 
     //This method initializes the deck with 52 cards, one for each combination of rank and suit.
     private void initializeDeck() {
-        String[] ranks = {"2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"};
+        String[] ranks = {"2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King", "Ace"};
         String[] suits = {"Hearts", "Diamonds", "Clubs", "Spades"};
 
         int index = 0;
