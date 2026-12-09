@@ -7,7 +7,7 @@ public class Main {
     public static void main(String[] args) {
 
         System.out.println("-----------------------------");
-        System.out.println("Welcome to RankMatch!");
+        System.out.println("    Welcome to RankMatch!    ");
         System.out.println("-----------------------------");
         Scanner scanner = new Scanner(System.in);
         int numPlayers;
@@ -15,7 +15,13 @@ public class Main {
             System.out.println("How many players are playing?");
             try {
                 numPlayers = scanner.nextInt();
-                break;
+                if(numPlayers <= 0 || numPlayers > 4) {
+                    System.out.println("Invalid input. Please enter a number between 1 and 4.");
+                    continue;
+                }
+                else {
+                    break;
+                }
             } catch (Exception e) {
                 System.out.println("Invalid input. Please enter a valid number.");
             }
@@ -75,7 +81,7 @@ public class Main {
             // Asks for a rank to search for.
             while (true) {
                 try {
-                    System.out.println(player.getName() + ", please select a rank to search for (2, 3, 4, 5, 6, 7, 8, 9, 10, Jack, Queen, King, Ace):");
+                    System.out.println(player.getName() + ", please select a rank to search for (2, 3, 4, 5, 6, 7, 8, 9, 10, Jack, Queen, King, Ace): ");
                     rank = scanner.nextLine();
 
                     if (java.util.Arrays.asList(rankOptions).contains(rank)) {
@@ -92,7 +98,7 @@ public class Main {
             // Asks for how many matches are needed in the game.
             while (true) {
                 try {
-                    System.out.println(player.getName() + ", please choose how many matching cards you need to find (2-4):");
+                    System.out.println(player.getName() + ", please choose how many matching cards you need to find (2-4): ");
                     matchesNeeded = scanner.nextInt();
 
                     if (matchesNeeded == 2 || matchesNeeded == 3 || matchesNeeded == 4) {
@@ -110,7 +116,7 @@ public class Main {
             // Asks how many cards the player thinks will be dealt.
             while (true) {
                 try {
-                    System.out.println(player.getName() + ", please enter your guess for how many cards will be dealt:");
+                    System.out.println(player.getName() + ", please enter your guess for how many cards will be dealt: ");
                     guess = scanner.nextInt();
 
                     if (guess > 0 && guess <= 52) {
