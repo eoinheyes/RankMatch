@@ -1,5 +1,5 @@
 public class Deck {
-    private Card[] cards;
+    private final Card[] cards;
     private int topCardIndex;
 
     public Deck() {

@@ -1,7 +1,7 @@
 public class PlayerGame extends Player {
-    private String rank;
-    private int matchesNeeded;
-    private int guess;
+    private final String rank;
+    private final int matchesNeeded;
+    private final int guess;
 
     public PlayerGame(String name, double score, double[] scores, String rank, int matchesNeeded, int guess) {
         super(name, score, scores);

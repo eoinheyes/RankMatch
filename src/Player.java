@@ -1,8 +1,8 @@
 import java.io.File;
 public class Player {
-    private String name;
+    private final String name;
     private double score;
-    private double[] scores;
+    private final double[] scores;
     private double card2Score;
     private double card3Score;
     private double card4Score;
@@ -38,10 +38,6 @@ public class Player {
         return 0; // Return 0 if matchesNeeded is not valid
     }
     //Setters
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public void setScore(double score) {
         this.score = score;
     }
