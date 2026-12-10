@@ -45,14 +45,14 @@ public class Main {
         System.out.print("Enter Player " + (i + 1) + "'s name: ");
         String name = scanner.nextLine();
         //Checks if the player exists in players.txt
-        if (Player.loadUserData(name) != null) {
+        if (Objects.equals(name, "Computer")) {
+            System.out.println("Computer player created!");
+            return new String[]{name, "0", "0", "0"};
+        }
+        else if (Player.loadUserData(name) != null) {
             //An existing player is welcomed back.
             System.out.println("Welcome back, " + name + "!");
             return Player.loadUserData(name);
-        } else if (Objects.equals(name, "Computer")) {
-            //A computer player is created with score 0.
-            System.out.println("Computer player created!");
-            return new String[]{name, "0", "0", "0"};
         }
         else {
             //A new player is welcomed and starts with score 0.
@@ -214,6 +214,7 @@ public class Main {
     }
     public static void Leaderboards() {
         for(int i = 2; i <= 4; i++) {
+            System.out.println("");
             System.out.println("Leaderboard for " + i + " matches:");
             String[] allUserData = Player.loadAllUserData();
             //The index is offset by 1 to fit the array index in the method.
